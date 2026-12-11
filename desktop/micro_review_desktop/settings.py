@@ -107,8 +107,17 @@ class SettingsDialog(QDialog):
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if name in chosen else Qt.CheckState.Unchecked)
             self.decks.addItem(item)
-        form.addRow(QLabel("Decks (none checked: Anki's current deck)"))
+        self.decks.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+        form.addRow(QLabel("Decks, in priority order: cards come from the first checked deck that has any due "
+                           "(none checked: Anki's current deck)"))
         form.addRow(self.decks)
+        order = QHBoxLayout()
+        for label, step in (("Move up", -1), ("Move down", 1)):
+            button = QPushButton(label)
+            button.clicked.connect(lambda _=False, s=step: self._move_deck(s))
+            order.addWidget(button)
+        order.addStretch(1)
+        form.addRow(order)
         box = QVBoxLayout()
         self.pass_fail = self._check(box, "Pass / Fail only (Pass = Good, Fail = Again)", "pass_fail_only")
         self.intervals = self._check(box, "Show when the card comes back (Pass · 4d)", "show_intervals")
@@ -173,6 +182,15 @@ class SettingsDialog(QDialog):
         spin.setValue(int(self.cfg[key]))
         spin.setSuffix(suffix)
         return spin
+
+    def _move_deck(self, step: int) -> None:
+        row = self.decks.currentRow()
+        target = row + step
+        if row < 0 or not 0 <= target < self.decks.count():
+            return
+        item = self.decks.takeItem(row)
+        self.decks.insertItem(target, item)
+        self.decks.setCurrentRow(target)
 
     def _new_code(self) -> None:
         self.code_label.setText(rules.display_code(self.controller.new_pairing_code()))

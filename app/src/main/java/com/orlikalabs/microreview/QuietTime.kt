@@ -24,6 +24,14 @@ object QuietTime {
     /** Whether a snooze lasting until [until] (epoch milliseconds, 0 for none) still holds at [now]. */
     fun isSnoozed(until: Long, now: Long): Boolean = now < until
 
+    /** From midnight to this minute of the day, nothing can be snoozed (8:00): late-night scrolling gets no way out. */
+    const val SNOOZE_BLOCKED_UNTIL_MINUTE = 8 * 60
+
+    fun snoozeBlocked(minuteOfDay: Int): Boolean = minuteOfDay < SNOOZE_BLOCKED_UNTIL_MINUTE
+
+    /** Whether a snooze holds: it ends later and it isn't the blocked night (a snooze set earlier gives no rest then). */
+    fun snoozeHolds(until: Long, now: Long, minuteOfDay: Int): Boolean = isSnoozed(until, now) && !snoozeBlocked(minuteOfDay)
+
     /** The end of a snooze of [minutes] started at [now] (epoch milliseconds). */
     fun snoozeFor(minutes: Int, now: Long): Long = now + minutes.coerceAtLeast(0) * 60_000L
 

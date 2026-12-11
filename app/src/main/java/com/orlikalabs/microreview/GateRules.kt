@@ -10,6 +10,11 @@ object GateRules {
     const val MAX_CARDS = 20
     const val DEFAULT_SKIPS_PER_DAY = 1
 
+    /** After a gate is passed, no new gate or popup for this long (hopping between apps shouldn't gate again and again). */
+    const val COOLDOWN_MS = 60_000L
+
+    fun inCooldown(until: Long, now: Long): Boolean = now < until
+
     /**
      * System windows that show up over an app without the user leaving it (permission dialogs, the share sheet):
      * they neither end the app's pass nor get gated.

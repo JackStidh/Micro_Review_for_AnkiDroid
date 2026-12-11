@@ -218,7 +218,7 @@ class CardPrompt(QDialog):
                 interval = self.source.interval(card, button) if cfg["show_intervals"] else None
                 widget.setText(names[button] if interval is None else "%s · %s" % (names[button], interval))
         in_prompt = self.mode == PROMPT and not self.choosing
-        self.snooze_button.setVisible(not self.choosing)
+        self.snooze_button.setVisible(not self.choosing and self.controller.can_snooze())
         self.snooze_button.setEnabled(usable)
         left = self.controller.skips_left()
         self.skip_button.setVisible(in_prompt and left > 0)
@@ -307,7 +307,7 @@ class CardPrompt(QDialog):
             self.finish()
 
     def snooze(self, minutes: Optional[int]) -> None:
-        if self._locked():
+        if self._locked() or not self.controller.can_snooze():
             return
         self.controller.snooze(minutes)
         self.finish()

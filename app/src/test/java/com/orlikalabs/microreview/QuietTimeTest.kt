@@ -66,4 +66,16 @@ class QuietTimeTest {
         assertEquals(emptyList<QuietTime.Window>(), QuietTime.parse(""))
         assertEquals(listOf(lunch), QuietTime.parse("oops,720-780,5-5,-3-9000"))
     }
+
+    @Test
+    fun noSnoozeFromMidnightTo8() {
+        assertTrue(QuietTime.snoozeBlocked(0))
+        assertTrue(QuietTime.snoozeBlocked(7 * 60 + 59))
+        assertFalse(QuietTime.snoozeBlocked(8 * 60))
+        assertFalse(QuietTime.snoozeBlocked(23 * 60 + 59))
+        // A snooze set in the evening gives no rest in the blocked night.
+        assertTrue(QuietTime.snoozeHolds(2000L, 1000L, 22 * 60))
+        assertFalse(QuietTime.snoozeHolds(2000L, 1000L, 3 * 60))
+        assertFalse(QuietTime.snoozeHolds(2000L, 3000L, 12 * 60))
+    }
 }

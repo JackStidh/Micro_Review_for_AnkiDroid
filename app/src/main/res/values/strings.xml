@@ -40,7 +40,7 @@
     <string name="error_load_failed">AnkiDroid didn\'t give its decks: it may be updating, or its collection may be closed. Open AnkiDroid, then retry. If you just enabled its API, close AnkiDroid from the recent apps and open it again first.</string>
     <string name="grant_permission">Grant access</string>
     <string name="retry">Retry</string>
-    <string name="notification_permission_denied">Notifications are disabled: the monitor\'s notification and its Snooze buttons won\'t show. Enable them in the app\'s system settings.</string>
+    <string name="notification_permission_denied">Notifications are disabled: the monitor\'s notification won\'t show. Enable them in the app\'s system settings.</string>
     <string name="permission_not_granted">Permission to read AnkiDroid cards was not granted.</string>
 
     <!-- Settings: help -->
@@ -67,12 +67,11 @@
 
     <string name="nudge_channel_name">Cards while you use your phone</string>
     <string name="nudge_channel_description">A card pops up every so often while the screen is on and unlocked. Never shown on the lock screen.</string>
-    <string name="nudge_snooze_action">Snooze %1$d min</string>
     <string name="nudge_recorded">Recorded. One card done.</string>
     <string name="nudge_keep_going">Keep going</string>
 
     <string name="monitor_channel_name">Monitor</string>
-    <string name="monitor_channel_description">Kept running so cards can come while you use your phone and chosen apps can be gated. Its buttons snooze the cards.</string>
+    <string name="monitor_channel_description">Kept running so cards can come while you use your phone and chosen apps can be gated. Resume after a snooze.</string>
     <string name="monitor_title">Micro Review is on</string>
     <string name="monitor_on_nudges">Cards come while you use your phone.</string>
     <string name="monitor_on_gate">Your chosen apps ask for cards first.</string>
@@ -82,14 +81,7 @@
     <string name="monitor_do_not_disturb">Do Not Disturb is on: no cards for now.</string>
     <string name="monitor_in_call">In a call: no cards for now.</string>
     <string name="monitor_resume">Resume</string>
-    <string name="snooze_30_minutes">30 min</string>
-    <string name="snooze_1_hour">1 hour</string>
-    <string name="snooze_2_hours">2 hours</string>
-    <string name="snooze_until_tomorrow">Until tomorrow</string>
-    <string name="snooze">Snooze</string>
     <string name="bury">Bury</string>
-    <string name="snooze_15_minutes">15 min</string>
-    <string name="snooze_3_hours">3 hours</string>
     <string name="monitor_pc_in_use">Your PC is in use: everything is paused.</string>
     <string name="monitor_bluetooth">Bluetooth device connected: everything is paused.</string>
     <string name="monitor_next_card">Next card in %1$d min of use.</string>
@@ -116,11 +108,15 @@
     <string name="focus_setup_overlay">Display over other apps</string>
     <string name="focus_setup_overlay_detail">Lets the gate and full-screen cards open over the app in front.</string>
     <string name="focus_setup_notifications">Notifications</string>
-    <string name="focus_setup_notifications_detail">For the monitor\'s notification, its Snooze buttons, and a card when it can\'t take the screen.</string>
+    <string name="focus_setup_notifications_detail">For the monitor\'s notification, its Resume button, and a card when it can\'t take the screen.</string>
 
     <string name="focus_snooze">Snooze</string>
-    <string name="focus_snooze_detail">No cards for a while. Also on the monitor\'s notification and on each card.</string>
-    <string name="focus_snooze_length">Snooze button on a card</string>
+    <string name="focus_snooze_detail">No cards for a while. Only possible here: hold the button on the home screen for 30 seconds. Never from midnight to 8:00.</string>
+    <string name="focus_snooze_length">Length of a snooze</string>
+    <string name="focus_snooze_where">Snooze from the home screen: hold its button for 30 seconds.</string>
+    <string name="focus_nudge_cards">Cards per popup</string>
+    <string name="home_snooze_hold">Hold for %1$d s</string>
+    <string name="home_snooze_night">No snoozing from midnight to 8:00.</string>
     <string name="focus_snooze_lifts_gate">Snooze also opens the gate</string>
     <string name="focus_snooze_lifts_gate_detail">Off: a snooze stops the cards, but gated apps still ask for theirs.</string>
 
@@ -355,15 +351,15 @@
     <string name="move_home_off">Morning check-in, an evening routine, stand-up breaks from the PC</string>
     <string name="move_open">Open Move</string>
     <string name="move_setup_title">Start moving</string>
-    <string name="move_setup_detail">A check-in and press-ups when you wake, a short routine in the evening, stand-up breaks from the PC add-on while you sit. Prompted like the cards, when you\'re on your phone. Off until you pick a program.</string>
+    <string name="move_setup_detail">A quick check-in when you wake, a short routine in the evening, movement breaks from the PC add-on. Prompted like the cards, when you\'re on your phone. Off until you pick a program.</string>
     <string name="move_setup_recovery">Back recovery</string>
-    <string name="move_setup_recovery_detail">For disc-related back or leg pain (sciatica): press-ups, spine-sparing core work, walking, posture work that loads nothing.</string>
+    <string name="move_setup_recovery_detail">For disc-related back or leg pain (sciatica): spine-sparing core work, walking, posture work that loads nothing.</string>
     <string name="move_setup_rebuild">Everyday strength</string>
     <string name="move_setup_rebuild_detail">Strength three days a week, bodyweight first, with the same core and posture work.</string>
     <string name="move_not_advice">A self-care routine, not a diagnosis or treatment. If things stop improving or get worse, see a physio; a McKenzie-trained one suits back pain like this.</string>
     <string name="move_today">Today</string>
     <string name="move_morning">Morning</string>
-    <string name="move_morning_detail">Check-in and 10 press-ups</string>
+    <string name="move_morning_detail">A quick check-in</string>
     <string name="move_evening">Evening</string>
     <string name="move_evening_recovery">Rehab set, then posture · about 15 min</string>
     <string name="move_evening_strength">Strength day · about 35 min</string>
@@ -406,19 +402,20 @@
     <string name="move_warning_back_off">The pain has reached the knee or lower three mornings running after being higher: back off to the rehab set only. If it stays there, see a physio.</string>
     <string name="move_warning_too_much">Worse this morning after yesterday\'s strength session: keep today to the rehab set, and go lighter next time.</string>
     <string name="move_good_morning">Good morning</string>
-    <string name="move_first_hour">First hour after waking: no bending forward. Hinge at the hips; for socks, sit and bring the foot up.</string>
-    <string name="move_pain_question">Where does the leg pain reach this morning?</string>
-    <string name="move_pain_none">Nowhere</string>
+    <string name="move_pain_question">How does your back feel this morning?</string>
+    <string name="move_pain_none">Fine</string>
+    <string name="move_pain_odd">Just feels odd</string>
+    <string name="move_pain_flare">A flare-up</string>
     <string name="move_pain_back">Lower back</string>
     <string name="move_pain_buttock">Buttock</string>
     <string name="move_pain_thigh">Thigh</string>
     <string name="move_pain_knee">Knee</string>
     <string name="move_pain_lower_leg">Below the knee</string>
-    <string name="move_trend_question">Compared with yesterday morning?</string>
+    <string name="move_trend_question">Compared with yesterday morning? (optional)</string>
     <string name="move_trend_better">Better</string>
     <string name="move_trend_same">Same</string>
     <string name="move_trend_worse">Worse</string>
-    <string name="move_press_ups_done">Did my 10 press-ups</string>
+    <string name="move_check_in_done">Done</string>
     <string name="move_later">Later</string>
     <string name="move_not_today">Not today</string>
     <string name="move_evening_prompt">Evening routine</string>

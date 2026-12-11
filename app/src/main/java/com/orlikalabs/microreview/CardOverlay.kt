@@ -261,7 +261,7 @@ object CardOverlay {
 
             override fun trend(trend: MovePlan.Trend) = MoveStore.updateToday(context) { it.copy(trend = trend) }
 
-            override fun pressUpsDone() {
+            override fun checkInDone() {
                 if (MoveStore.today(context)?.morning != true) LifeStore.award(context, Progress.Event.MORNING)
                 MoveStore.updateToday(context) { it.copy(morning = true) }
                 dismiss(context, closedByUser = false)

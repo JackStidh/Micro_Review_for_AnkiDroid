@@ -7,8 +7,8 @@ import android.util.Log
 import kotlin.concurrent.thread
 
 /**
- * Handles the buttons of a nudge shown as a notification ("Show answer", "Previous", "Next", the answer buttons,
- * Snooze) and of the monitor's notification.
+ * Handles the buttons of a nudge shown as a notification ("Show answer", "Previous", "Next", the answer buttons)
+ * and of the monitor's notification.
  */
 class NotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -20,7 +20,6 @@ class NotificationReceiver : BroadcastReceiver() {
             Notifications.ACTION_SHOW_ANSWER -> CardReview::revealAnswer
             Notifications.ACTION_PREVIOUS_PAGE -> CardReview::showPreviousPage
             Notifications.ACTION_NEXT_PAGE -> CardReview::showNextPage
-            NudgeSession.ACTION_SNOOZE -> NudgeSession::snoozeFromCard
             NudgeSession.ACTION_DISMISSED -> NudgeSession::withdraw
             else -> FocusActions.task(action) ?: answerTask(action, intent) ?: return
         }

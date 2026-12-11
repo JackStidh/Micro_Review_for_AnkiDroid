@@ -15,7 +15,8 @@ import java.util.concurrent.Executors
  * [FocusReviewActivity], in one of three [Mode]s:
  * - the app gate: a chosen app was opened without a pass. A few cards must be answered (Pass or Fail, both count)
  *   before the app shows. Leaving goes to the home screen. One emergency skip a day;
- * - a nudge: one card, then "Keep going" or "Done" (closes by itself); "Snooze" for a while;
+ * - a nudge: a few cards (3 by default, no way out before them; there is no snooze on a card), then "Keep going"
+ *   or "Done" (closes by itself);
  * - a session: cards follow each other until "Done".
  *
  * The card is on screen from the moment it is shown to its answer, so the time recorded with the answer is exact;
@@ -80,15 +81,11 @@ class FocusCardController(private val context: Context, private val host: Host) 
         val lockSerial: Int = 0,
         /** Changes with each new card: the card's entrance plays again. */
         val cardSerial: Int = 0,
-        val snoozeOpen: Boolean = false,
         /** The gate's emergency skips left today. */
         val skipsLeft: Int = 0,
     ) {
         val usable: Boolean get() = !busy && !locked
     }
-
-    /** The snooze lengths offered on the card. */
-    enum class Snooze { MINUTES_15, HOUR_1, HOURS_3, UNTIL_TOMORROW }
 
     var ui by mutableStateOf(Ui())
         private set
@@ -108,7 +105,6 @@ class FocusCardController(private val context: Context, private val host: Host) 
 
     /** A nudge's card was answered: "Keep going" or "Done". */
     private var choosing = false
-    private var snoozeOpen = false
     private var fields: List<Pair<String, String>> = emptyList()
     private var lockSerial = 0
     private var cardSerial = 0
@@ -128,10 +124,9 @@ class FocusCardController(private val context: Context, private val host: Host) 
     fun start(mode: Mode, app: String?, continueTimer: Boolean = false) {
         this.mode = mode
         gatedApp = app
-        required = FocusSettings.gateCards(context)
+        required = if (mode == Mode.NUDGE) FocusSettings.nudgeCards(context) else FocusSettings.gateCards(context)
         answered = 0
         choosing = false
-        snoozeOpen = false
         card = null
         revealed = false
         this.continueTimer = continueTimer
@@ -158,8 +153,8 @@ class FocusCardController(private val context: Context, private val host: Host) 
     fun onBack() {
         when {
             mode == Mode.GATE && !choosing -> host.leaveApp()
-            // A nudge goes away by being answered or snoozed: back offers the snooze.
-            mode == Mode.NUDGE && !choosing && card != null -> toggleSnooze()
+            // A nudge goes away by being answered.
+            mode == Mode.NUDGE && !choosing && card != null -> Unit
             else -> host.close()
         }
     }
@@ -207,7 +202,9 @@ class FocusCardController(private val context: Context, private val host: Host) 
                 when {
                     // A gate that can't record answers must not lock the app away.
                     mode == Mode.GATE && (failed || answered >= required) -> openGate()
-                    mode == Mode.NUDGE && recorded -> {
+                    // A nudge that can't record answers must not hold the screen.
+                    mode == Mode.NUDGE && failed -> host.close()
+                    mode == Mode.NUDGE && answered >= required -> {
                         choosing = true
                         card = null
                         render()
@@ -242,24 +239,6 @@ class FocusCardController(private val context: Context, private val host: Host) 
                 load(sync = !buried)
             }
         }
-    }
-
-    fun toggleSnooze() {
-        snoozeOpen = !snoozeOpen
-        render()
-    }
-
-    fun snooze(length: Snooze) {
-        if (isLocked()) return
-        when (length) {
-            Snooze.MINUTES_15 -> FocusState.snooze(context, 15)
-            Snooze.HOUR_1 -> FocusState.snooze(context, 60)
-            Snooze.HOURS_3 -> FocusState.snooze(context, 180)
-            Snooze.UNTIL_TOMORROW -> FocusState.snoozeUntilMorning(context)
-        }
-        FocusLog.i(context, "snoozed from the card")
-        UsageMonitorService.refreshNotification(context)
-        host.close()
     }
 
     /** The gate's emergency skip, once a day. */
@@ -316,9 +295,12 @@ class FocusCardController(private val context: Context, private val host: Host) 
                 cardSerial++
                 revealed = false
                 fields = emptyList()
-                snoozeOpen = false
-                // Nothing to ask: the gate is open.
-                if (next == null && mode == Mode.GATE) openGate() else render()
+                // Nothing to ask: the gate is open; a nudge that got some answered is done.
+                when {
+                    next == null && mode == Mode.GATE -> openGate()
+                    next == null && mode == Mode.NUDGE && answered > 0 -> host.close()
+                    else -> render()
+                }
             }
         }
     }
@@ -329,6 +311,8 @@ class FocusCardController(private val context: Context, private val host: Host) 
             FocusSettings.setGatePass(context, it)
             FocusLog.i(context, "gate passed: $it")
         }
+        // Hopping between gated apps right after must not gate or pop up again at once.
+        FocusSettings.setCooldownUntil(context, System.currentTimeMillis() + GateRules.COOLDOWN_MS)
         host.close()
     }
 
@@ -363,7 +347,6 @@ class FocusCardController(private val context: Context, private val host: Host) 
             locked = isLocked(),
             lockSerial = lockSerial,
             cardSerial = cardSerial,
-            snoozeOpen = snoozeOpen,
             skipsLeft = if (mode == Mode.GATE) FocusSettings.skipsLeft(context, LocalDate.now().toEpochDay()) else 0,
         )
     }

@@ -20,9 +20,6 @@ object NudgeSession {
     private const val KEY_ACTIVE = "active"
     private const val KEY_PROMPTING = "prompting"
 
-    /** "Snooze" on a card. */
-    const val ACTION_SNOOZE = "ACTION_NUDGE_SNOOZE"
-
     /** The card notification was swiped away. */
     const val ACTION_DISMISSED = "ACTION_NUDGE_DISMISSED"
 
@@ -102,13 +99,6 @@ object NudgeSession {
         if (!prefs(context).getBoolean(KEY_ACTIVE, false)) return
         val visible = notificationManager(context).activeNotifications.any { it.id == Notifications.NOTIFICATION_ID }
         if (!visible) withdraw(context)
-    }
-
-    /** "Snooze" on the card: no card for the snooze length chosen in the settings. */
-    fun snoozeFromCard(context: Context) {
-        FocusState.snooze(context, FocusSettings.snoozeMinutes(context))
-        withdraw(context)
-        UsageMonitorService.refreshNotification(context)
     }
 
     /** Nudges were turned on or off: a nudge in progress is over. */

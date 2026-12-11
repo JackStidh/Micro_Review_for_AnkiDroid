@@ -114,6 +114,7 @@ class FocusSettingsActivity : ComponentActivity(), SettingsActions {
             gate = FocusSettings.gateEnabled(this),
             gatedApps = FocusSettings.gatedApps(this).map { LauncherApp(appLabel(it), it) }.sortedBy { it.name.lowercase() },
             gateCards = FocusSettings.gateCards(this),
+            nudgeCards = FocusSettings.nudgeCards(this),
             skipsPerDay = FocusSettings.skipsPerDay(this),
             bluetooth = FocusSettings.pauseOnBluetooth(this),
             bluetoothPermission = BluetoothState.hasPermission(this),
@@ -152,13 +153,6 @@ class FocusSettingsActivity : ComponentActivity(), SettingsActions {
         } else {
             open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
         }
-    }
-
-    override fun snooze(minutes: Int?) {
-        if (minutes == null) FocusState.snoozeUntilMorning(this) else FocusState.snooze(this, minutes)
-        val context = applicationContext
-        thread { NudgeSession.withdraw(context) }
-        changed()
     }
 
     override fun resume() {
@@ -200,6 +194,8 @@ class FocusSettingsActivity : ComponentActivity(), SettingsActions {
     override fun setGatedApps(apps: Set<String>) = update {
         FocusSettings.setGatedApps(this, apps.filter { it !in GateRules.NEVER_GATED }.toSet())
     }
+
+    override fun setNudgeCards(cards: Int) = update { FocusSettings.setNudgeCards(this, cards) }
 
     override fun setGateCards(cards: Int) = update { FocusSettings.setGateCards(this, cards) }
 

@@ -268,3 +268,22 @@ def test_spell_hold_grows():
     assert rules.spell_hold_seconds(1) < rules.spell_hold_seconds(2) < rules.spell_hold_seconds(3)
     assert rules.spell_hold_seconds(10) == rules.spell_hold_seconds(3)
 
+
+
+def test_no_snooze_from_midnight_to_8():
+    assert rules.snooze_blocked(0) and rules.snooze_blocked(7)
+    assert not rules.snooze_blocked(8) and not rules.snooze_blocked(23)
+    assert rules.snooze_holds(2000, 1000, 22)
+    assert not rules.snooze_holds(2000, 1000, 3)  # an evening snooze gives no rest in the blocked night
+    assert not rules.snooze_holds(2000, 3000, 12)
+
+
+def test_config_is_sanitized():
+    defaults = {"interval_minutes": 20, "decks": [], "gaming_shutoff": True, "game_processes": ["a.exe"]}
+    cfg = rules.sanitize_config(
+        {"interval_minutes": 9999, "decks": ["A", "A", " ", 5, "B"], "gaming_shutoff": "yes", "extra": 1}, defaults)
+    assert cfg == {"interval_minutes": 240, "decks": ["A", "B"], "gaming_shutoff": True,
+                   "game_processes": ["a.exe"], "extra": 1}
+    assert rules.sanitize_config(None, defaults) == defaults
+    assert rules.sanitize_config({"interval_minutes": "x"}, defaults)["interval_minutes"] == 20
+    assert rules.sanitize_config({"interval_minutes": 0}, defaults)["interval_minutes"] == 1

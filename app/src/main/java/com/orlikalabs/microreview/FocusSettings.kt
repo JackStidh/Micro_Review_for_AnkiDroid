@@ -37,6 +37,8 @@ object FocusSettings {
     private const val KEY_SKIPS_USED = "skips_used"
     private const val KEY_GATE_PASS = "gate_pass"
     private const val KEY_SNOOZE_LIFTS_GATE = "snooze_lifts_gate"
+    private const val KEY_COOLDOWN_UNTIL = "cooldown_until"
+    private const val KEY_NUDGE_CARDS = "nudge_cards"
 
     /** The look of the app ([com.orlikalabs.microreview.ui.aero.AeroThemes]): the theme shown (or locked), its name. */
     private const val KEY_THEME = "theme"
@@ -49,6 +51,7 @@ object FocusSettings {
     /** How long an untouched card notification stays before it is withdrawn, so its time doesn't count. */
     const val NUDGE_LIFETIME_SECONDS = 30
     const val DEFAULT_SNOOZE_MINUTES = 30
+    const val DEFAULT_NUDGE_CARDS = 3
     const val DEFAULT_MORNING_MINUTE = 7 * 60
 
     // Nudges
@@ -62,6 +65,16 @@ object FocusSettings {
         prefs(context).getInt(KEY_DEFAULT_INTERVAL, DEFAULT_INTERVAL_MINUTES).coerceAtLeast(NudgeClock.NEVER)
 
     fun setDefaultIntervalMinutes(context: Context, minutes: Int) = prefs(context).edit().putInt(KEY_DEFAULT_INTERVAL, minutes).apply()
+
+    /** Cards a nudge asks for before it lets go. */
+    fun nudgeCards(context: Context): Int = prefs(context).getInt(KEY_NUDGE_CARDS, DEFAULT_NUDGE_CARDS).coerceIn(1, GateRules.MAX_CARDS)
+
+    fun setNudgeCards(context: Context, cards: Int) = prefs(context).edit().putInt(KEY_NUDGE_CARDS, cards).apply()
+
+    /** Until when (epoch milliseconds) no new gate or popup comes: set when a gate is passed. */
+    fun cooldownUntil(context: Context): Long = prefs(context).getLong(KEY_COOLDOWN_UNTIL, 0)
+
+    fun setCooldownUntil(context: Context, until: Long) = prefs(context).edit().putLong(KEY_COOLDOWN_UNTIL, until).commit()
 
     /** The apps (package names) with their own interval in minutes; [NudgeClock.NEVER] for "never on this app". */
     fun appIntervals(context: Context): Map<String, Int> {
@@ -107,7 +120,7 @@ object FocusSettings {
     fun setSnoozeMinutes(context: Context, minutes: Int) = prefs(context).edit().putInt(KEY_SNOOZE_MINUTES, minutes).apply()
 
     /** When "until tomorrow" ends, in minutes since midnight. */
-    fun morningMinute(context: Context): Int = prefs(context).getInt(KEY_MORNING, DEFAULT_MORNING_MINUTE)
+    fun morningMinute(context: Context): Int = prefs(context).getInt(KEY_MORNING, DEFAULT_MORNING_MINUTE).coerceIn(0, QuietTime.MINUTES_PER_DAY - 1)
 
     fun quietHours(context: Context): List<QuietTime.Window> =
         prefs(context).getString(KEY_QUIET_HOURS, null)?.let(QuietTime::parse) ?: emptyList()

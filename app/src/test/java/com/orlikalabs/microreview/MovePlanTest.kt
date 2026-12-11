@@ -21,7 +21,7 @@ class MovePlanTest {
         val parts = MovePlan.parts(MovePlan.session(Phase.RECOVERY, null, today))
         assertEquals(listOf("rehab", "posture"), parts.map { it.id })
         assertEquals(
-            listOf("press_up", "bird_dog", "side_plank_knees", "curl_up", "bridge", "hinge"),
+            listOf("bird_dog", "side_plank_knees", "curl_up", "bridge", "hinge"),
             parts[0].moves.map { it.id },
         )
         // Nothing loaded in recovery.

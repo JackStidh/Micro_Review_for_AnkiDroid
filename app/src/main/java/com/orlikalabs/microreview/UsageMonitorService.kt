@@ -249,6 +249,7 @@ class UsageMonitorService : Service() {
             GuardStore.readSteps(this)
         }
         if (CardOverlay.isShowing || FocusReviewActivity.isShown || MoveActivity.isShown || LifeActivity.isShown || NudgeSession.isBusy(this)) return false
+        if (FocusState.inCooldown(this)) return false
         if (app == null || app == packageName || app == ANKIDROID_PACKAGE) return false
         val prompt = LifePrompts.next(this, app, FocusState.pauseReason(this), now) ?: return false
         if (!FocusState.canOpenOverApps(this)) return false
@@ -270,7 +271,8 @@ class UsageMonitorService : Service() {
         val defaultMinutes = FocusSettings.defaultIntervalMinutes(this)
         val due = clock.tick(app, elapsed, perApp, defaultMinutes)
         MonitorStatus.nextCardMs = clock.remainingMs(app, perApp, defaultMinutes)
-        if (!due || NudgeSession.isBusy(this)) return
+        // Just through a gate: the card waits (it stays due) until the minute is over.
+        if (!due || NudgeSession.isBusy(this) || FocusState.inCooldown(this)) return
         PcActivity.refresh(this, PC_FRESH_FOR_CARD_MS)
         // Not now: the card stays due and comes as soon as nothing is in the way.
         val pause = FocusState.pauseReason(this)
@@ -315,6 +317,8 @@ class UsageMonitorService : Service() {
         val before = FocusSettings.gatePass(this)
         val pass = GateRules.passAfter(before, app)
         if (pass != before) FocusSettings.setGatePass(this, pass)
+        // Just through a gate: no new one for a minute (a meme from Twitter to Discord and back).
+        if (FocusState.inCooldown(this)) return
         val gated = FocusSettings.gatedApps(this)
         // Most apps aren't gated: no need to look for a due card.
         if (app !in gated || app == pass) return
@@ -446,7 +450,7 @@ class UsageMonitorService : Service() {
             manager.createNotificationChannel(channel)
         }
 
-        /** The monitor's notification: what is on, why cards are held back if they are, and the snooze buttons. */
+        /** The monitor's notification: what is on, why cards are held back if they are, and, while snoozed, Resume. */
         fun buildNotification(context: Context, pauseReason: Interruptions.Reason?): Notification {
             createChannel(context)
             val text = when (pauseReason) {
@@ -488,12 +492,8 @@ class UsageMonitorService : Service() {
             when (pauseReason) {
                 Interruptions.Reason.SNOOZED ->
                     builder.addAction(0, context.getString(R.string.monitor_resume), FocusActions.intent(context, FocusActions.ACTION_RESUME))
-                Interruptions.Reason.BLUETOOTH, Interruptions.Reason.PC_IN_USE -> Unit
-                else -> {
-                    builder.addAction(0, context.getString(R.string.snooze_30_minutes), FocusActions.intent(context, FocusActions.ACTION_SNOOZE_PREFIX + 30))
-                    builder.addAction(0, context.getString(R.string.snooze_2_hours), FocusActions.intent(context, FocusActions.ACTION_SNOOZE_PREFIX + 120))
-                    builder.addAction(0, context.getString(R.string.snooze_until_tomorrow), FocusActions.intent(context, FocusActions.ACTION_SNOOZE_UNTIL_MORNING))
-                }
+                // Snoozing is only possible inside the app, held for 30 seconds.
+                else -> Unit
             }
             return builder.build()
         }

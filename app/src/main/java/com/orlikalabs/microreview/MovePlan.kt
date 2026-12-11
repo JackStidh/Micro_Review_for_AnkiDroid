@@ -82,10 +82,8 @@ object MovePlan {
     /** What the evening session is today. */
     enum class Session { RECOVERY, STRENGTH }
 
-    /** After waking: press-ups (and the check-in). */
-    val MORNING = listOf(PRESS_UP)
-
-    val REHAB_PART = Part("rehab", listOf(PRESS_UP, BIRD_DOG, SIDE_PLANK_KNEES, CURL_UP, BRIDGE, HINGE))
+    // The press-up stays defined (its guide) but is in no routine: it aggravated the back it was meant to ease.
+    val REHAB_PART = Part("rehab", listOf(BIRD_DOG, SIDE_PLANK_KNEES, CURL_UP, BRIDGE, HINGE))
     val POSTURE_PART = Part("posture", listOf(CHIN_TUCK, HIP_ABDUCTION, SHORT_FOOT, HIP_FLEXOR))
 
     /** Standing, at the desk: one per break, in turn. */
@@ -109,7 +107,7 @@ object MovePlan {
     fun parts(session: Session, rebuildWeek: Int = 1): List<Part> = when (session) {
         Session.RECOVERY -> listOf(REHAB_PART, POSTURE_PART)
         Session.STRENGTH -> listOf(
-            Part("warmup", listOf(PRESS_UP, BIRD_DOG, SIDE_PLANK, CURL_UP)),
+            Part("warmup", listOf(BIRD_DOG, SIDE_PLANK, CURL_UP)),
             Part(
                 "strength",
                 listOf(PUSH_UP, BOX_SQUAT, ROW, SPLIT_SQUAT, SINGLE_LEG_BRIDGE) +
@@ -128,8 +126,8 @@ object MovePlan {
 
     // The day's log.
 
-    /** Where the leg pain reaches this morning, from none to the lowest. */
-    enum class PainSpot { NONE, BACK, BUTTOCK, THIGH, KNEE, LOWER_LEG }
+    /** How the back and leg feel this morning, from fine, through odd or a flare-up, to where the leg pain reaches. */
+    enum class PainSpot { NONE, ODD, FLARE, BACK, BUTTOCK, THIGH, KNEE, LOWER_LEG }
 
     enum class Trend { BETTER, SAME, WORSE }
 

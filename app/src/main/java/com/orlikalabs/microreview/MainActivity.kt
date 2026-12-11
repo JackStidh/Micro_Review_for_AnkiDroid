@@ -228,6 +228,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun snooze() {
+        if (!FocusState.canSnooze()) return
         FocusState.snooze(this, FocusSettings.snoozeMinutes(this))
         val context = applicationContext
         thread { NudgeSession.withdraw(context) }
@@ -318,7 +319,7 @@ class MainActivity : ComponentActivity() {
     private fun readStatus(): HomeStatus {
         val now = System.currentTimeMillis()
         val snoozeUntil = FocusSettings.snoozeUntil(this)
-        val snoozed = QuietTime.isSnoozed(snoozeUntil, now)
+        val snoozed = FocusState.pauseReason(this, now) == Interruptions.Reason.SNOOZED
         return HomeStatus(
             nudgesOn = FocusSettings.nudgesEnabled(this),
             gateOn = FocusSettings.gateEnabled(this),
@@ -326,6 +327,7 @@ class MainActivity : ComponentActivity() {
             nextCardMinutes = MonitorStatus.nextCardMs?.let { ((it + 59_999) / 60_000).toInt() },
             pause = if (snoozed) null else FocusState.pauseReason(this, now),
             snoozedUntil = if (snoozed) UsageMonitorService.formatTime(this, snoozeUntil) else null,
+            canSnooze = FocusState.canSnooze(),
             pcPaired = FocusSettings.pcPairingCode(this) != null,
             answersWaiting = AnkiSync.isPending(this),
         )

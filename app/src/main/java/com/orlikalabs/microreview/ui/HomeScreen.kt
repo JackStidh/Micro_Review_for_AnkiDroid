@@ -117,6 +117,8 @@ data class HomeStatus(
     val pause: Interruptions.Reason? = null,
     /** "15:30", while snoozed. */
     val snoozedUntil: String? = null,
+    /** False from midnight to 8:00. */
+    val canSnooze: Boolean = true,
     val pcPaired: Boolean = false,
     val answersWaiting: Boolean = false,
 )
@@ -288,6 +290,9 @@ private fun MoveEntry(move: MoveSummary, onOpen: () -> Unit) {
     }
 }
 
+/** How long the snooze button is held. */
+const val SNOOZE_HOLD_MS = 30_000L
+
 /** Where things stand, big: the orb, what it means, and what can be done about it. */
 @Composable
 private fun Hero(status: HomeStatus, due: Int, snoozeMinutes: Int, actions: HomeActions) {
@@ -317,8 +322,11 @@ private fun Hero(status: HomeStatus, due: Int, snoozeMinutes: Int, actions: Home
             GelButton(stringResource(R.string.home_card_now), actions.onCardNow, Modifier.weight(1f), tone = GelTone.ACCENT, glyph = stringResource(R.string.kanji_now))
             if (snoozed) {
                 GelButton(stringResource(R.string.monitor_resume), actions.onResume, Modifier.weight(1f), tone = GelTone.PASS, glyph = stringResource(R.string.kanji_resume))
+            } else if (status.canSnooze) {
+                // Held, with a bar: snoozing is meant to be hard.
+                HoldGel(stringResource(R.string.home_snooze_hold, SNOOZE_HOLD_MS.toInt() / 1000), SNOOZE_HOLD_MS, actions.onSnooze, Modifier.weight(1f), tone = GelTone.GOLD, bar = true)
             } else {
-                GelButton(stringResource(R.string.home_snooze), actions.onSnooze, Modifier.weight(1f), tone = GelTone.GOLD, glyph = stringResource(R.string.kanji_snooze), detail = stringResource(R.string.home_snooze_for, snoozeMinutes))
+                Text(stringResource(R.string.home_snooze_night), Modifier.weight(1f), style = AeroText.soft(13))
             }
         }
         Spacer(Modifier.height(10.dp))

@@ -256,6 +256,60 @@ class PhonePause:
         return max(0, int(round(self.pause_seconds - idle_seconds)))
 
 
+# Snoozing is impossible from midnight to this hour.
+SNOOZE_BLOCKED_UNTIL_HOUR = 8
+
+
+def snooze_blocked(hour: int) -> bool:
+    return hour < SNOOZE_BLOCKED_UNTIL_HOUR
+
+
+def snooze_holds(until: float, now: float, hour: int) -> bool:
+    """Whether a snooze ending at `until` (epoch seconds) holds: not over, and not the blocked night."""
+    return now < until and not snooze_blocked(hour)
+
+
+# (low, high) of the whole numbers in the config: a hand-edited or corrupt value can't break the add-on.
+CONFIG_RANGES = {
+    "interval_minutes": (1, 240),
+    "cards_per_prompt": (1, 50),
+    "skips_per_day": (0, 10),
+    "input_within_seconds": (10, 300),
+    "phone_pause_minutes": (1, 60),
+    "morning_hour": (0, 23),
+    "stand_up_minutes": (0, 120),
+    "spell_minutes": (0, 180),
+}
+
+
+def sanitize_config(raw: object, defaults: dict) -> dict:
+    """`defaults` overlaid with the valid values of `raw`: wrong types fall back to the default, numbers are clamped,
+    lists keep their strings (decks without duplicates), unknown keys are kept as they are."""
+    config = dict(defaults)
+    if not isinstance(raw, dict):
+        return config
+    for key, value in raw.items():
+        if key not in defaults:
+            config[key] = value
+            continue
+        default = defaults[key]
+        if isinstance(default, bool):
+            if isinstance(value, bool):
+                config[key] = value
+        elif isinstance(default, int):
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                low, high = CONFIG_RANGES.get(key, (0, 10 ** 6))
+                config[key] = min(max(int(value), low), high)
+        elif isinstance(default, list):
+            if isinstance(value, list):
+                items = []  # type: List[str]
+                for item in value:
+                    if isinstance(item, str) and item.strip() and item.strip() not in items:
+                        items.append(item.strip())
+                config[key] = items
+    return config
+
+
 def skips_left(per_day: int, used_day: Optional[str], used: int, today: str) -> int:
     """Emergency skips left today. `used_day` is the day `used` was counted on (ISO date)."""
     return max(0, per_day - (used if used_day == today else 0))

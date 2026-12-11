@@ -11,6 +11,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -303,10 +306,10 @@ private fun PromptFrame(
 
 /**
  * A gel that must be held for [holdMs] to act: it fills while held, empties if let go early. Instant when [holdMs] is
- * 0. Friction for what shouldn't be too easy.
+ * 0. Friction for what shouldn't be too easy. [bar]: a thin progress bar under it.
  */
 @Composable
-fun HoldGel(text: String, holdMs: Long, onDone: () -> Unit, modifier: Modifier = Modifier, tone: GelTone = GelTone.GOLD) {
+fun HoldGel(text: String, holdMs: Long, onDone: () -> Unit, modifier: Modifier = Modifier, tone: GelTone = GelTone.GOLD, bar: Boolean = false) {
     if (holdMs <= 0L) {
         GelButton(text, onDone, modifier, tone = tone, compact = true)
         return
@@ -314,7 +317,8 @@ fun HoldGel(text: String, holdMs: Long, onDone: () -> Unit, modifier: Modifier =
     val charge = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     var fired by remember { mutableStateOf(false) }
-    Box(modifier) {
+    Column(modifier) {
+    Box {
         GelButton(text, {}, Modifier.fillMaxWidth(), tone = tone, compact = true, charge = charge.value.coerceAtMost(0.999f))
         Box(
             Modifier
@@ -337,5 +341,11 @@ fun HoldGel(text: String, holdMs: Long, onDone: () -> Unit, modifier: Modifier =
                     }
                 },
         )
+    }
+    if (bar) {
+        Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.35f))) {
+            Box(Modifier.fillMaxWidth(charge.value.coerceIn(0f, 1f)).height(4.dp).background(androidx.compose.ui.graphics.Color(0xFFE0A030)))
+        }
+    }
     }
 }

@@ -92,4 +92,12 @@ class GateRulesTest {
         assertEquals(5, GateRules.cardsRequired(5))
         assertEquals(GateRules.MAX_CARDS, GateRules.cardsRequired(500))
     }
+
+    @Test
+    fun aPassedGateSilencesNewOnesForAMinute() {
+        val until = 1_000_000L + GateRules.COOLDOWN_MS
+        assertTrue(GateRules.inCooldown(until, 1_030_000L))
+        assertFalse(GateRules.inCooldown(until, until))
+        assertFalse(GateRules.inCooldown(0L, 5L))
+    }
 }

@@ -88,9 +88,7 @@ class Controller:
     # Settings and state
 
     def cfg(self) -> Dict[str, Any]:
-        config = dict(DEFAULTS)
-        config.update(self.mw.addonManager.getConfig(ADDON) or {})
-        return config
+        return rules.sanitize_config(self.mw.addonManager.getConfig(ADDON), DEFAULTS)
 
     def save_cfg(self, config: Dict[str, Any]) -> None:
         config = dict(config)
@@ -133,10 +131,18 @@ class Controller:
         return True
 
     def snoozed_until(self) -> float:
-        return float(self.state.get("snooze_until", 0))
+        """The end of the snooze, or 0 when none holds (none holds from midnight to 8:00)."""
+        until = float(self.state.get("snooze_until", 0) or 0)
+        return until if rules.snooze_holds(until, time.time(), datetime.datetime.now().hour) else 0.0
+
+    def can_snooze(self) -> bool:
+        return not rules.snooze_blocked(datetime.datetime.now().hour)
 
     def snooze(self, minutes: Optional[int]) -> None:
-        """For `minutes`, or until tomorrow morning when None."""
+        """For `minutes`, or until tomorrow morning when None. Not from midnight to 8:00."""
+        if not self.can_snooze():
+            store.log("snooze refused: not from midnight to 8:00")
+            return
         if minutes is None:
             until = rules.until_morning(datetime.datetime.now(), self.cfg()["morning_hour"]).timestamp()
         else:

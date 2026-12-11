@@ -107,13 +107,13 @@ data class MovePromptData(
 interface MovePromptActions {
     fun pain(spot: MovePlan.PainSpot)
     fun trend(trend: MovePlan.Trend)
-    fun pressUpsDone()
+    fun checkInDone()
     fun start()
     fun later()
     fun notToday()
 }
 
-/** Move's prompt over the app in use: the morning check-in and press-ups, or the evening routine. */
+/** Move's prompt over the app in use: a quick morning check-in, or the evening routine. */
 @Composable
 fun MovePromptScreen(data: MovePromptData, actions: MovePromptActions) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -142,9 +142,6 @@ fun MovePromptScreen(data: MovePromptData, actions: MovePromptActions) {
                 }
                 data.warning?.let { WarningPanel(it) }
                 if (morning) {
-                    GlassPanel(Modifier.fillMaxWidth(), tint = LocalAero.current.gold.copy(alpha = 0.18f)) {
-                        Text(stringResource(R.string.move_first_hour), style = AeroText.body(16))
-                    }
                     GlassPanel(Modifier.fillMaxWidth()) {
                         CheckIn(data.pain, data.trend, actions::pain, actions::trend)
                     }
@@ -164,12 +161,11 @@ fun MovePromptScreen(data: MovePromptData, actions: MovePromptActions) {
             Spacer(Modifier.height(12.dp))
             if (morning) {
                 GelButton(
-                    stringResource(R.string.move_press_ups_done),
-                    actions::pressUpsDone,
+                    stringResource(R.string.move_check_in_done),
+                    actions::checkInDone,
                     Modifier.fillMaxWidth(),
                     tone = GelTone.PASS,
                     glyph = stringResource(R.string.kanji_morning),
-                    detail = stringResource(R.string.move_press_up_name),
                 )
             } else {
                 GelButton(stringResource(R.string.move_start), actions::start, Modifier.fillMaxWidth(), tone = GelTone.PASS, glyph = stringResource(R.string.kanji_move))
@@ -410,7 +406,7 @@ private fun Today(state: MoveState, actions: MoveActions) {
                 Column(Modifier.padding(start = 4.dp, top = 4.dp, bottom = 10.dp)) {
                     CheckIn(today?.pain, today?.trend, actions::pain, actions::trend)
                     Spacer(Modifier.height(12.dp))
-                    GelButton(stringResource(R.string.move_press_ups_done), {
+                    GelButton(stringResource(R.string.move_check_in_done), {
                         checkingIn = false
                         actions.morningDone()
                     }, Modifier.fillMaxWidth(), tone = GelTone.PASS, compact = true)

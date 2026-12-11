@@ -97,7 +97,7 @@ fun CardScreen(ui: FocusCardController.Ui, actions: FocusCardController, syncing
                 .padding(horizontal = 18.dp, vertical = 10.dp),
         ) {
             TopBar(ui, actions)
-            if (ui.mode == Mode.GATE && ui.required > 1) {
+            if ((ui.mode == Mode.GATE || ui.mode == Mode.NUDGE) && ui.required > 1 && ui.stage != Stage.RECORDED) {
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Beads(ui.answered.coerceAtMost(ui.required), ui.required)
                     Spacer(Modifier.width(12.dp))
@@ -282,18 +282,6 @@ private fun BottomActions(ui: FocusCardController.Ui, actions: FocusCardControll
                     }
                 }
             }
-            AnimatedVisibility(ui.snoozeOpen, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        R.string.snooze_15_minutes to FocusCardController.Snooze.MINUTES_15,
-                        R.string.snooze_1_hour to FocusCardController.Snooze.HOUR_1,
-                        R.string.snooze_3_hours to FocusCardController.Snooze.HOURS_3,
-                        R.string.snooze_until_tomorrow to FocusCardController.Snooze.UNTIL_TOMORROW,
-                    ).forEach { (label, length) ->
-                        GelButton(stringResource(label), { actions.snooze(length) }, Modifier.weight(1f), tone = GelTone.GOLD, compact = true, charge = charge)
-                    }
-                }
-            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             when {
@@ -314,14 +302,8 @@ private fun BottomActions(ui: FocusCardController.Ui, actions: FocusCardControll
                     GelButton(stringResource(R.string.nudge_keep_going), actions::keepGoing, Modifier.weight(1f), tone = GelTone.ACCENT, glyph = stringResource(R.string.kanji_session))
                     GelButton(stringResource(R.string.done), actions::done, Modifier.weight(1f), tone = GelTone.NEUTRAL)
                 }
-                ui.mode == Mode.NUDGE && ui.stage == Stage.CARD -> GelButton(
-                    stringResource(R.string.snooze),
-                    actions::toggleSnooze,
-                    Modifier.fillMaxWidth(),
-                    tone = GelTone.NEUTRAL,
-                    compact = true,
-                    glyph = stringResource(R.string.kanji_snooze),
-                )
+                // A nudge's cards are answered: no way out, no snooze.
+                ui.mode == Mode.NUDGE && ui.stage == Stage.CARD -> Unit
                 else -> GelButton(stringResource(R.string.done), actions::done, Modifier.fillMaxWidth(), tone = GelTone.NEUTRAL, compact = true)
             }
         }

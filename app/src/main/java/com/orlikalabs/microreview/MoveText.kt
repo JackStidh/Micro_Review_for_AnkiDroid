@@ -226,6 +226,8 @@ object MoveText {
     @StringRes
     fun pain(spot: MovePlan.PainSpot): Int = when (spot) {
         MovePlan.PainSpot.NONE -> R.string.move_pain_none
+        MovePlan.PainSpot.ODD -> R.string.move_pain_odd
+        MovePlan.PainSpot.FLARE -> R.string.move_pain_flare
         MovePlan.PainSpot.BACK -> R.string.move_pain_back
         MovePlan.PainSpot.BUTTOCK -> R.string.move_pain_buttock
         MovePlan.PainSpot.THIGH -> R.string.move_pain_thigh

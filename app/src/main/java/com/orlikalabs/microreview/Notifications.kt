@@ -181,8 +181,8 @@ class Notifications {
 
     /**
      * What a nudge's card adds: standard actions, which unlike the custom view's buttons also show in the pop-up, so
-     * the card can be answered without opening the notification shade. Before the answer: "Show answer" and
-     * "Snooze"; after it, with "Pass / Fail only": "Fail" and "Pass" (with four answers, the view's own buttons
+     * the card can be answered without opening the notification shade. Before the answer: "Show answer";
+     * after it, with "Pass / Fail only": "Fail" and "Pass" (with four answers, the view's own buttons
      * stay). The collapsed view then shows the answer under the question. An untouched card times out, so that the
      * time recorded with an answer is time spent on it.
      */
@@ -200,11 +200,6 @@ class Notifications {
         if (!revealed) {
             expandedView.setViewVisibility(R.id.buttonShowAnswer, View.GONE)
             builder.addAction(0, context.getString(R.string.show_answer), createIntent(context, ACTION_SHOW_ANSWER))
-            builder.addAction(
-                0,
-                context.getString(R.string.nudge_snooze_action, FocusSettings.snoozeMinutes(context)),
-                createIntent(context, NudgeSession.ACTION_SNOOZE),
-            )
             builder.setTimeoutAfter(FocusSettings.NUDGE_LIFETIME_SECONDS * 1000L)
         } else {
             collapsedView.setTextViewText(R.id.textViewCollapsedTitle, CardText.clean(card.q))

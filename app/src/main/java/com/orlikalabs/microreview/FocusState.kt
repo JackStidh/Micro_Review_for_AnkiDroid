@@ -18,7 +18,7 @@ object FocusState {
     fun pauseReason(context: Context, now: Long = System.currentTimeMillis()): Interruptions.Reason? {
         val time = ZonedDateTime.now()
         return Interruptions.reason(
-            snoozed = QuietTime.isSnoozed(FocusSettings.snoozeUntil(context), now),
+            snoozed = snoozeHolds(context, now),
             quietHours = QuietTime.isQuiet(FocusSettings.quietHours(context), time.hour * 60 + time.minute),
             doNotDisturb = FocusSettings.pauseOnDoNotDisturb(context) && isDoNotDisturbOn(context),
             inCall = FocusSettings.pauseInCall(context) && isInCall(context),
@@ -39,13 +39,27 @@ object FocusState {
     fun gatePaused(context: Context, now: Long = System.currentTimeMillis()): Boolean =
         bluetoothPause(context) ||
             PcActivity.isInUse(context, now) ||
-            (FocusSettings.snoozeLiftsGate(context) && QuietTime.isSnoozed(FocusSettings.snoozeUntil(context), now))
+            (FocusSettings.snoozeLiftsGate(context) && snoozeHolds(context, now))
+
+    private fun minuteOfDay(): Int = ZonedDateTime.now().let { it.hour * 60 + it.minute }
+
+    private fun snoozeHolds(context: Context, now: Long): Boolean =
+        QuietTime.snoozeHolds(FocusSettings.snoozeUntil(context), now, minuteOfDay())
+
+    /** Whether a snooze can be started now (not from midnight to 8:00). */
+    fun canSnooze(): Boolean = !QuietTime.snoozeBlocked(minuteOfDay())
+
+    /** No popup and no gate until the cooldown after a passed gate ends ([GateRules.COOLDOWN_MS]). */
+    fun inCooldown(context: Context, now: Long = System.currentTimeMillis()): Boolean =
+        GateRules.inCooldown(FocusSettings.cooldownUntil(context), now)
 
     fun snooze(context: Context, minutes: Int, now: Long = System.currentTimeMillis()) {
+        if (!canSnooze()) return
         FocusSettings.setSnoozeUntil(context, QuietTime.snoozeFor(minutes, now))
     }
 
     fun snoozeUntilMorning(context: Context) {
+        if (!canSnooze()) return
         FocusSettings.setSnoozeUntil(context, QuietTime.untilMorning(ZonedDateTime.now(), FocusSettings.morningMinute(context)))
     }
 

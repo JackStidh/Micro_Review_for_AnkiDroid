@@ -91,6 +91,7 @@ data class SettingsState(
     val gate: Boolean = false,
     val gatedApps: List<LauncherApp> = emptyList(),
     val gateCards: Int = 5,
+    val nudgeCards: Int = 3,
     val skipsPerDay: Int = 1,
     val bluetooth: Boolean = true,
     val bluetoothPermission: Boolean = true,
@@ -113,12 +114,12 @@ interface SettingsActions {
     fun fixUsage()
     fun fixOverlay()
     fun fixNotifications()
-    fun snooze(minutes: Int?)
     fun resume()
     fun setSnoozeMinutes(minutes: Int)
     fun setSnoozeLiftsGate(on: Boolean)
     fun setNudges(on: Boolean)
     fun setDefaultInterval(minutes: Int)
+    fun setNudgeCards(cards: Int)
     fun setAppInterval(app: String, minutes: Int?)
     fun showCardNow()
     fun setPassFail(on: Boolean)
@@ -152,6 +153,7 @@ val APP_INTERVALS = listOf(NudgeClock.NEVER, 2, 3, 5, 10, 15, 20, 30, 60)
 val SNOOZE_LENGTHS = listOf(15, 30, 60, 120, 240)
 val GATE_CARDS = listOf(1, 2, 3, 5, 7, 10, 15, 20)
 val SKIPS = listOf(0, 1, 2, 3)
+val NUDGE_CARDS = listOf(1, 2, 3, 4, 5, 7, 10)
 
 /** The dialog open over the settings. */
 private sealed interface Open {
@@ -175,6 +177,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, appsLoaded: I
     val intervalLabels = DEFAULT_INTERVALS.map { every(it) }
     val appIntervalLabels = listOf(stringResource(R.string.focus_interval_default)) + APP_INTERVALS.map { every(it) }
     val snoozeLabels = SNOOZE_LENGTHS.map { stringResource(R.string.minutes, it) }
+    val nudgeCardLabels = NUDGE_CARDS.map { pluralStringResource(R.plurals.focus_cards, it, it) }
     val gateCardLabels = GATE_CARDS.map { pluralStringResource(R.plurals.focus_cards, it, it) }
 
     AeroBackground(Modifier.fillMaxSize()) {
@@ -204,12 +207,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, appsLoaded: I
                             GelButton(stringResource(R.string.monitor_resume), actions::resume, tone = GelTone.PASS, compact = true)
                         }
                     } else {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            GelButton(stringResource(R.string.snooze_30_minutes), { actions.snooze(30) }, tone = GelTone.GOLD, compact = true)
-                            GelButton(stringResource(R.string.snooze_1_hour), { actions.snooze(60) }, tone = GelTone.GOLD, compact = true)
-                            GelButton(stringResource(R.string.snooze_2_hours), { actions.snooze(120) }, tone = GelTone.GOLD, compact = true)
-                            GelButton(stringResource(R.string.snooze_until_tomorrow), { actions.snooze(null) }, tone = GelTone.GOLD, compact = true)
-                        }
+                        Text(stringResource(R.string.focus_snooze_where), style = AeroText.soft(14))
                     }
                     Value(stringResource(R.string.focus_snooze_length), stringResource(R.string.minutes, state.snoozeMinutes)) {
                         val title = it
@@ -224,6 +222,9 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, appsLoaded: I
                     Switch(stringResource(R.string.focus_nudges_enable), stringResource(R.string.focus_nudges_detail), state.nudges, actions::setNudges)
                     AnimatedVisibility(state.nudges) {
                         Column {
+                            Value(stringResource(R.string.focus_nudge_cards), pluralStringResource(R.plurals.focus_cards, state.nudgeCards, state.nudgeCards)) { title ->
+                                open = Open.Choice(title, nudgeCardLabels, NUDGE_CARDS.indexOf(state.nudgeCards)) { i -> actions.setNudgeCards(NUDGE_CARDS[i]) }
+                            }
                             Value(stringResource(R.string.focus_default_interval), every(state.defaultInterval)) { title ->
                                 open = Open.Choice(title, intervalLabels, DEFAULT_INTERVALS.indexOf(state.defaultInterval)) { i -> actions.setDefaultInterval(DEFAULT_INTERVALS[i]) }
                             }
