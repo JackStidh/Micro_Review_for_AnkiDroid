@@ -64,7 +64,6 @@ class UsageMonitorService : Service() {
     private var usedSinceScreenOn = false
 
     /** When the step counter was last read (elapsed wall time, ms). */
-    private var lastStepRead = 0L
     private var loggedNoOverlay: String? = null
     private var lastSyncCheck = 0L
 
@@ -140,9 +139,6 @@ class UsageMonitorService : Service() {
     /** The screen is on: watch until it goes off. */
     private fun startPolling() {
         if (polling || !powerManager().isInteractive) return
-        // After a night: Move's morning prompt is armed for the first unlock, last night's sleep measured.
-        MoveStore.onScreenOn(this)
-        GuardStore.onScreenOn(this)
         usedSinceScreenOn = false
         polling = true
         MonitorStatus.polling = true
@@ -159,9 +155,6 @@ class UsageMonitorService : Service() {
     private fun stopPolling() {
         if (!polling) return
         polling = false
-        // When the phone was last used: a glance at the lock screen doesn't count.
-        if (usedSinceScreenOn) MoveStore.onScreenOff(this)
-        GuardStore.onScreenOff(this, usedSinceScreenOn)
         MonitorStatus.polling = false
         handler.removeCallbacks(pollTask)
         NudgeSession.withdraw(this)
@@ -212,9 +205,8 @@ class UsageMonitorService : Service() {
             gate(current)
         }
         NudgeSession.reconcile(this)
-        val moved = lifeStep(System.currentTimeMillis())
         if (FocusSettings.nudgesEnabled(this)) {
-            if (!moved) nudgeStep(elapsed)
+            nudgeStep(elapsed)
         } else {
             MonitorStatus.nextCardMs = null
         }
@@ -233,30 +225,6 @@ class UsageMonitorService : Service() {
         lastSyncCheck = now
         if (CardOverlay.isShowing || FocusReviewActivity.isShown) return
         PcActivity.refreshPcSync(this, PC_SYNC_FRESH_MS)
-    }
-
-    /**
-     * The lifestyle prompts ([LifePrompts]: the spell breaker, bedtime, Move's, the soft nudges), in the card's window,
-     * when nothing else is shown and the user isn't in this app or AnkiDroid. The stretch in the watched apps is
-     * tracked every second ([GuardStore.track]); the step counter read every quarter hour. Returns whether one is
-     * shown.
-     */
-    private fun lifeStep(now: Long): Boolean {
-        val app = known
-        GuardStore.track(this, app, now)
-        if (now - lastStepRead >= STEP_READ_MS) {
-            lastStepRead = now
-            GuardStore.readSteps(this)
-        }
-        if (CardOverlay.isShowing || FocusReviewActivity.isShown || MoveActivity.isShown || LifeActivity.isShown || NudgeSession.isBusy(this)) return false
-        if (FocusState.inCooldown(this)) return false
-        if (app == null || app == packageName || app == ANKIDROID_PACKAGE) return false
-        val prompt = LifePrompts.next(this, app, FocusState.pauseReason(this), now) ?: return false
-        if (!FocusState.canOpenOverApps(this)) return false
-        LifePrompts.shown(this, prompt, now)
-        FocusLog.i(this, "life prompt: ${prompt.javaClass.simpleName}")
-        CardOverlay.requestLife(this, prompt)
-        return true
     }
 
     private fun nudgeStep(elapsed: Long) {
@@ -383,7 +351,6 @@ class UsageMonitorService : Service() {
         private const val TAG = "Focus"
 
         /** How often the step counter is read while the phone is in use. */
-        private const val STEP_READ_MS = 15 * 60_000L
         const val NOTIFICATION_ID = 3
         const val CHANNEL_ID = "focus_monitor"
         private const val ANKIDROID_PACKAGE = "com.ichi2.anki"

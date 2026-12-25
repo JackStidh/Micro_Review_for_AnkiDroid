@@ -105,6 +105,7 @@ data class SettingsState(
     val ankiPending: Boolean = false,
     val ankiAsked: String = "",
     val canReport: Boolean = false,
+    val canExport: Boolean = false,
     val version: String = "",
 )
 
@@ -138,6 +139,7 @@ interface SettingsActions {
     fun unpair()
     fun setPausePc(on: Boolean)
     fun syncNow()
+    fun exportHistory()
     /** A theme tapped: chosen when locked, ticked in or out of the shuffle otherwise ([AeroThemes.tap]). */
     fun chooseTheme(palette: AeroPalette)
     fun toggleThemeLock()
@@ -330,6 +332,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, appsLoaded: I
 
             item(key = "about") {
                 Section(stringResource(R.string.kanji_about), stringResource(R.string.settings_help), state.version) {
+                    if (state.canExport) Action(stringResource(R.string.history_export), stringResource(R.string.history_export_summary), stringResource(R.string.history_export_save), actions::exportHistory)
                     if (state.canReport) Action(stringResource(R.string.report_issue), stringResource(R.string.report_issue_summary), stringResource(R.string.settings_open), actions::reportIssue)
                     Action(stringResource(R.string.licenses_title), stringResource(R.string.licenses_summary), stringResource(R.string.settings_open), { open = Open.Licenses })
                     Action(stringResource(R.string.focus_diagnostics), stringResource(R.string.settings_diagnostics_detail), stringResource(if (showDiagnostics) R.string.settings_hide else R.string.settings_show), { showDiagnostics = !showDiagnostics })

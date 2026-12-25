@@ -23,8 +23,6 @@ checked on a real build and a real phone.
 | **AnkiDroid sync**: answers given here stayed on the phone until AnkiDroid was opened (it only syncs then). AnkiDroid takes a `DO_SYNC` request from other apps but only through its screen (it shows its deck list for a moment): there is no unseen sync. So the phone only asks as a card screen closes, hidden under it (the screen stays 1.5 s under a "Syncing" veil, then fades): when answers were given, or the PC synced since; only online; or "Sync now". AnkiDroid ignores requests less than 2 min apart (answers left over go as the next card screen closes). The phone and the PC both review, so neither may show a card the other already reviewed: Micro Review Desktop posts "synced" with the cards it reviewed (`mrf-<code>-sync`, `synced <nid>:<ord>,...`), the phone reads it while in use (at most every 2 min) and as a card screen opens, and passes over those cards, and refuses an answer to one, until its next sync request (`AnkiSync.skipped`). AnkiDroid's moment in front doesn't end a gate pass. Not covered: a sync AnkiDroid takes but doesn't do (not logged in, metered network) lets those cards back. | `AnkiSync`, `AnkiSyncRules`, `PcActivity.refreshPcSync`, `AnkiDroidHelper` |
 | **Settings screen** with a checklist of what still has to be allowed. Gear orb on the home screen. | `FocusSettingsActivity`, `ui/SettingsScreen.kt` |
 | **Aero look**: four themes (see below), shuffled each time the app or a card opens, among the ticked ones; the padlock keeps the one showing. | `ui/aero/`, `ThemeShuffle` |
-| **Move**: exercise habits in small doses (see below): a morning check-in and press-ups, an evening routine with a guided hold timer, the walk, and stand-up breaks from the PC add-on. Off until a program is picked. | `Move*.kt`, `ui/MoveScreens.kt`, `desktop/.../breaks.py` |
-| **Life**: the day's habits (water by the cup, supplements at their times, any habit with a daily count), tasks, XP and ranks (10級 to 十段) and seals, the guard (scroll spell, long sessions, inactivity from the step counter, bedtime), with a Today board on the home screen. Its prompts are off until turned on. | `Habits`, `Tasks`, `Progress`, `Guard`, `Life*.kt`, `GuardStore`, `ui/LifeScreens.kt`, `ui/LifePromptScreens.kt`, `ui/TodayBoard.kt` |
 
 ## How it fits the existing app
 
@@ -81,33 +79,6 @@ them. Screenshots of every theme: push to `redesign` (or run "Design preview" on
 takes them on an emulator and `design-preview.yml` puts them on the `design-shots` branch.
 
 
-## Move
-
-Exercise habits delivered like the cards: prompted when the phone is in use, a few minutes at a time.
-
-- **Programs** (`MovePlan`): Recovery, for disc-related back and leg pain (McKenzie press-ups and standing extensions,
-  McGill bird dog, side plank and curl-up, bridges, hip hinge practice, walking, plus posture, hip and foot work that
-  loads nothing), and Rebuild (strength every other day at most, bodyweight in weeks 1 and 2, a light loaded hinge
-  and carries from week 3, the recovery set as the warm-up). Picked on the Move screen; Move is off until then (a
-  friend using the app gets nothing they didn't choose). Rebuild is started by hand, after a readiness note.
-- **Morning**: the first unlock between 4:00 and 13:00 after the phone wasn't used for 3 hours (a glance at the lock
-  screen doesn't count) shows the check-in (where the leg pain reaches, better or worse than yesterday), the
-  "no bending forward for the first hour" reminder and the press-ups. **Evening**: from the chosen time (19:00 by
-  default), at most 3 times, "Later" waits 45 minutes. Both in the card's window (`CardOverlay.requestMove`), held
-  back by a snooze, a call, Do Not Disturb and a Bluetooth pause, not by quiet hours or the PC; never over the app
-  itself or AnkiDroid, never over a card, and a nudge doesn't replace them (the gate does).
-- **Guided session** (`MoveActivity`, `MoveSessionScreen`): one exercise at a time, a timer orb for the holds (a
-  tick and a buzz at the end), right side then left, and a stop after each part (the rehab set alone counts).
-- **Warnings** (`MovePlan.warning`): the pain back at the knee or lower three mornings running after being higher
-  (back off), or worse the morning after a strength session. The rules and the emergency signs are on the screen.
-- **Log**: the last 60 days in `move_log` (not backed up, like the rest of the state); the choices in `move`
-  (backed up). The exercise texts are in `strings.xml` (`move_<id>_name`, `_dose`, `_how`), looked up by `MoveText`.
-- **PC**: the add-on's stand-up break (`breaks.py`) after `stand_up_minutes` of sitting, with the desk exercises in
-  the same order as `MovePlan.DESK` (a desktop test checks it).
-
-Not verified on a device: the morning arming over a real night, the tone's volume, the hold orb's position for the
-screenshot test's taps.
-
 ## To check on the phone
 
 1. Setup: AnkiDroid API permission, notifications, "Usage access", "Display over other apps". For an app installed
@@ -140,36 +111,4 @@ Things to watch, with the fallback if they fail:
 - Gate statistics (how often each app was opened, cards paid).
 - Translating the new texts; the device tests for the new flows.
 
-## Life
-
-The lifestyle side, built like the cards: an outside nudge at the moment the phone is in use.
-
-- **Habits** (`Habits`): water by the cup (target 8, reminded when behind an even pace from 8:00 to 21:00, at most
-  every 90 min), timed doses (one tap each, reminded once when late, up to 4 h), anything else with a daily count;
-  streaks; ideas to start from (vitamins, creatine, a protein shake, meals, daylight, reading...). Built-in ones are
-  named in `strings.xml` (`habit_<id>`, `LifeText`) until renamed. Tap the orb to log, long-press to take one back.
-- **Tasks** (`Tasks`): an optional due time from presets (in an hour, this evening, tomorrow...), a star; reminded
-  when due (every 2 h until done), undated ones nudged after waiting 4 h, between 10:00 and 21:00; "Tomorrow" from a
-  nudge snoozes to 9:00.
-- **Progress** (`Progress`): XP per event with daily caps (a card 2, a cup 2, a task 10, the evening session 25...),
-  ranks from 10級 up to 十段 (初段 at 2,200), 16 seals (`Progress.ACHIEVEMENTS`, texts `ach_<id>`); a rank up or a
-  new seal is celebrated in the app (`LifeStore.takeCelebrations`, `Celebration`).
-- **Guard** (`Guard`, `GuardStore`): the scroll spell (a stretch in the watched apps, by default the gated ones,
-  short exits of up to 90 s included, longer than 20 min: a prompt; "5 more minutes" must be held 0, 3, 8 then 15 s;
-  "On purpose" leaves the stretch alone; "Close it" goes to the home screen); a long session (60 min on the phone in
-  any app, the screen off for 2 min ends one); inactivity (the step counter, `ACTIVITY_RECOGNITION`, read at each
-  screen-on and every 15 min in use: under 150 steps in two hours between 9:00 and 21:00); bedtime (off until set;
-  after it, a wind-down prompt; "Going to bed" within 30 min earns points); last night's sleep from the last use to
-  the first (3 to 14 h).
-- **Prompts** (`LifePrompts`): one at a time, in the card's window: the spell and the long session, then bedtime
-  (held back only by a snooze, a call, a Bluetooth pause), Move's morning check-in, the soft nudges bundled in one
-  card (due doses, water, tasks, inactivity; at most every 20 min, "Later" 30 min; also held back by Do Not
-  Disturb), Move's evening routine. Off until "Nudge me" is turned on in Life (`LifeSettings`), so a new user gets
-  none unasked; Move's own prompts keep their own switch.
-- **Storage**: `life` backed up (habits and their days, tasks, XP, counters, seals, the guard's choices: what the user
-  made and earned), `life_state` not (reminders, step readings, the bedtime answer, celebrations to show).
-- **PC**: the add-on's spell breaker (`spell_minutes`, `distractions`), see `desktop/README.md`.
-
-Not verified on a device: the step counter's first reading on registration (some phones only report on change), the
-spell breaker's feel at 1-second tracking, the hold friction on a real touch screen.
-
+Earlier builds had exercise and habit features. What they stored stays on the phone (`HistoryExport`, Settings).

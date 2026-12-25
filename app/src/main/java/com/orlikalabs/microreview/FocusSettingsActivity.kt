@@ -79,6 +79,15 @@ class FocusSettingsActivity : ComponentActivity(), SettingsActions {
      * still works for audio devices: the setting stays. */
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { changed() }
 
+    private val historyFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val saved = HistoryExport.write(this, uri)
+            Toast.makeText(this, if (saved) R.string.history_export_done else R.string.history_export_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun exportHistory() = historyFile.launch("micro-review-history.json")
+
     /** A setting changed: the monitor follows, and the screen shows the new state. */
     private fun changed() {
         UsageMonitorService.sync(this)
@@ -126,6 +135,7 @@ class FocusSettingsActivity : ComponentActivity(), SettingsActions {
             ankiPending = AnkiSync.isPending(this),
             ankiAsked = if (asked == 0L) getString(R.string.focus_ankiweb_never) else UsageMonitorService.formatTime(this, asked),
             canReport = ReportIssue.isAvailable(this),
+            canExport = HistoryExport.hasData(this),
             version = getString(R.string.app_version, getString(R.string.app_name), versionName()),
         )
     }

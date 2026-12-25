@@ -68,6 +68,7 @@ import com.orlikalabs.microreview.ui.aero.AeroText
 import com.orlikalabs.microreview.ui.aero.Beads
 import com.orlikalabs.microreview.ui.aero.GelButton
 import com.orlikalabs.microreview.ui.aero.GelTone
+import com.orlikalabs.microreview.ui.aero.HoldGel
 import com.orlikalabs.microreview.ui.aero.GlassPanel
 import com.orlikalabs.microreview.ui.aero.LocalAero
 import com.orlikalabs.microreview.ui.aero.Orb
@@ -138,7 +139,6 @@ class HomeActions(
     val onSync: () -> Unit,
     val onTheme: (AeroPalette) -> Unit,
     val onThemeLock: () -> Unit,
-    val onOpenMove: () -> Unit,
     val onFix: (SetupNeed) -> Unit,
 )
 
@@ -153,9 +153,6 @@ fun HomeScreen(
     snoozeMinutes: Int,
     actions: HomeActions,
     themeChoice: ThemeChoice = ThemeChoice(),
-    move: MoveSummary = MoveSummary(),
-    today: TodaySummary? = null,
-    todayActions: TodayActions? = null,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     AeroBackground(Modifier.fillMaxSize()) {
@@ -185,11 +182,7 @@ fun HomeScreen(
                     Problem(R.string.error_load_failed_title, R.string.error_load_failed, R.string.retry, actions.onRetry)
                 }
                 ScreenState.Ready -> {
-                    if (today != null && todayActions != null) {
-                        item(key = "today") { TodayBoard(today, todayActions) }
-                    }
                     item(key = "hero") { Hero(status, dueTotal(selectedDecks), snoozeMinutes, actions) }
-                    if (today == null) item(key = "move") { MoveEntry(move, actions.onOpenMove) }
                     if (needs.isNotEmpty()) item(key = "needs") { Needs(needs, actions.onFix) }
                     item(key = "next") { NextUp(currentCard) }
                     item(key = "order-title") {
@@ -259,33 +252,6 @@ private fun Header(onOpenSettings: () -> Unit) {
         }
         Orb({ onOpenSettings() }, size = 48.dp, contentDescription = stringResource(R.string.settings_title)) {
             Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title), tint = orbInk(), modifier = Modifier.size(26.dp))
-        }
-    }
-}
-
-/** Move on the home screen: today's three habits, or what it offers before a program is picked. */
-data class MoveSummary(val setUp: Boolean = false, val doneToday: Int = 0)
-
-@Composable
-private fun MoveEntry(move: MoveSummary, onOpen: () -> Unit) {
-    GlassPanel(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).clickable(onClick = onOpen),
-        padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Seal(stringResource(R.string.kanji_move), 44.dp, tone = if (move.setUp && move.doneToday >= 3) GelTone.PASS else GelTone.ACCENT)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.move_title), style = AeroText.title(19))
-                Text(
-                    if (move.setUp) stringResource(R.string.move_home_detail, move.doneToday) else stringResource(R.string.move_home_off),
-                    style = AeroText.soft(13),
-                )
-            }
-            if (move.setUp) {
-                Spacer(Modifier.width(8.dp))
-                Beads(move.doneToday, 3)
-            }
         }
     }
 }
